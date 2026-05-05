@@ -124,18 +124,31 @@ button:focus-visible,
   font-weight: 800;
 }
 
+.secondary-button:disabled,
+.details-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .secondary-button {
   background: #26352c;
 }
 
-.details-actions button:last-child {
+.details-actions button:nth-child(2) {
   color: #14321f;
   background: #dcefd1;
 }
 
+.details-actions .reset-button {
+  grid-column: 1 / -1;
+  color: #26352c;
+  background: #eef2ec;
+  border: 1px solid #cbd9cc;
+}
+
 .route-summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 

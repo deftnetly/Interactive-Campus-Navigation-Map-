@@ -179,6 +179,11 @@ const graphEdges = [
 ];
 
 const locationById = Object.fromEntries(locations.map((location) => [location.id, location]));
+const defaultRoute = {
+  startId: "",
+  destinationId: "",
+  selectedId: "",
+};
 
 function distanceBetween(a, b) {
   const from = graphNodes[a];
@@ -224,12 +229,6 @@ function findRoute(startNode, endNode) {
   }
 
   return path[0] === startNode ? path : [startNode, endNode];
-}
-
-function getRouteDistance(path) {
-  return path.slice(1).reduce((total, node, index) => {
-    return total + distanceBetween(path[index], node);
-  }, 0);
 }
 
 function Tree({ x, y, size = 15 }) {
@@ -429,29 +428,43 @@ function CampusMap({ selectedId, routePoints, startId, destinationId, onSelect }
 }
 
 function App() {
-  const [startId, setStartId] = useState("gate1");
-  const [destinationId, setDestinationId] = useState("sr1");
-  const [selectedId, setSelectedId] = useState("sr1");
+  const [startId, setStartId] = useState(defaultRoute.startId);
+  const [destinationId, setDestinationId] = useState(defaultRoute.destinationId);
+  const [selectedId, setSelectedId] = useState(defaultRoute.selectedId);
+  const [isTrackingActive, setIsTrackingActive] = useState(true);
 
   const start = locationById[startId];
   const destination = locationById[destinationId];
   const selected = locationById[selectedId];
+  const hasRouteSelection = Boolean(start && destination);
 
-  const route = useMemo(() => findRoute(start.node, destination.node), [start.node, destination.node]);
-  const routePoints = route.map((node) => graphNodes[node]);
-  const routeDistance = Math.round(getRouteDistance(route) / 8);
+  const route = useMemo(() => {
+    if (!hasRouteSelection) return [];
+    return findRoute(start.node, destination.node);
+  }, [hasRouteSelection, start, destination]);
+  const routePoints = isTrackingActive && hasRouteSelection ? route.map((node) => graphNodes[node]) : [];
 
   const destinationOptions = locations;
 
   function selectLocation(id) {
     setSelectedId(id);
     setDestinationId(id);
+    setIsTrackingActive(true);
   }
 
   function swapRoute() {
+    if (!hasRouteSelection) return;
     setStartId(destinationId);
     setDestinationId(startId);
     setSelectedId(startId);
+    setIsTrackingActive(true);
+  }
+
+  function resetRoute() {
+    setStartId(defaultRoute.startId);
+    setDestinationId(defaultRoute.destinationId);
+    setSelectedId(defaultRoute.selectedId);
+    setIsTrackingActive(false);
   }
 
   return (
@@ -466,7 +479,11 @@ function App() {
         <div className="route-form">
           <label>
             Start
-            <select value={startId} onChange={(event) => setStartId(event.target.value)}>
+            <select value={startId} onChange={(event) => {
+              setStartId(event.target.value);
+              setIsTrackingActive(true);
+            }}>
+              <option value="">Select start</option>
               {locations.map((location) => (
                 <option key={location.id} value={location.id}>
                   {location.shortName}
@@ -480,7 +497,9 @@ function App() {
             <select value={destinationId} onChange={(event) => {
               setDestinationId(event.target.value);
               setSelectedId(event.target.value);
+              setIsTrackingActive(true);
             }}>
+              <option value="">Select destination</option>
               {destinationOptions.map((location) => (
                 <option key={location.id} value={location.id}>
                   {location.name}
@@ -489,7 +508,7 @@ function App() {
             </select>
           </label>
 
-          <button className="secondary-button" type="button" onClick={swapRoute}>
+          <button className="secondary-button" type="button" onClick={swapRoute} disabled={!hasRouteSelection}>
             Swap route
           </button>
         </div>
@@ -497,30 +516,49 @@ function App() {
         <div className="route-summary">
           <div>
             <span>From</span>
-            <strong>{start.name}</strong>
+            <strong>{start?.name || "None"}</strong>
           </div>
           <div>
             <span>To</span>
-            <strong>{destination.name}</strong>
-          </div>
-          <div>
-            <span>Estimated walk</span>
-            <strong>{routeDistance} m</strong>
+            <strong>{destination?.name || "None"}</strong>
           </div>
         </div>
 
         <div className="details-card">
-          <div>
-            <span className="details-type">{selected.type}</span>
-            <h2>{selected.name}</h2>
-          </div>
-          <p>{selected.details}</p>
+          {selected ? (
+            <>
+              <div>
+                <span className="details-type">{selected.type}</span>
+                <h2>{selected.name}</h2>
+              </div>
+              <p>{selected.details}</p>
+            </>
+          ) : (
+            <>
+              <div>
+                <span className="details-type">No Location</span>
+                <h2>Nothing selected</h2>
+              </div>
+              <p>Select a start and destination, or tap a marker on the map.</p>
+            </>
+          )}
           <div className="details-actions">
-            <button type="button" onClick={() => setStartId(selected.id)}>
+            <button type="button" onClick={() => {
+              if (!selected) return;
+              setStartId(selected.id);
+              setIsTrackingActive(true);
+            }} disabled={!selected}>
               Set as start
             </button>
-            <button type="button" onClick={() => setDestinationId(selected.id)}>
+            <button type="button" onClick={() => {
+              if (!selected) return;
+              setDestinationId(selected.id);
+              setIsTrackingActive(true);
+            }} disabled={!selected}>
               Set as destination
+            </button>
+            <button className="reset-button" type="button" onClick={resetRoute}>
+              Reset
             </button>
           </div>
         </div>
