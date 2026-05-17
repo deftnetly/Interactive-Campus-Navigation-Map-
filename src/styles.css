@@ -17,6 +17,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-y: auto;
 }
 
 button,
@@ -30,23 +31,73 @@ button {
 
 .app {
   display: grid;
-  grid-template-columns: minmax(290px, 380px) minmax(360px, 760px);
+  grid-template-columns: minmax(280px, 720px) minmax(720px, 720px) minmax(620px, 340px);
+  grid-template-rows: auto minmax(0, 1fr);  
   align-items: start;
-  gap: 24px;
+  gap: 10px 20px;
   min-height: 100vh;
-  padding: 24px;
+  padding: 4px 16px 12px;
 }
 
-.control-panel {
-  position: sticky;
-  top: 24px;
-  display: grid;
-  gap: 18px;
-  padding: 22px;
+.campus-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 104px;
+  padding: 14px 22px;
   border: 1px solid #d8e2d7;
   border-radius: 8px;
   background: #fbfdf9;
   box-shadow: 0 18px 45px rgba(26, 43, 33, 0.08);
+}
+
+.campus-header img {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.campus-header p {
+  margin-bottom: 4px;
+  color: #126b3b;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.campus-header h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.05;
+}
+
+.control-panel,.building-summary {
+  display: grid;
+  gap: 12px;
+  align-self: stretch;
+  padding: 18px;
+  border: 1px solid #d8e2d7;
+  border-radius: 8px;
+  background: #fbfdf9;
+  box-shadow: 0 18px 45px rgba(26, 43, 33, 0.08);
+  align-self: start;
+  height: fit-content;
+  
+}
+
+.building-summary {
+  min-width: 0;
+  display: block;       
+  column-count: 2;      
+  column-gap: 32px;
+}
+
+.building-summary > div {
+  column-span: all;
+  margin-bottom: 20px;
 }
 
 .eyebrow {
@@ -75,6 +126,12 @@ h2 {
   margin-bottom: 0;
   font-size: 1.25rem;
   letter-spacing: 0;
+}
+
+.control-panel > div:first-child h2 {
+  margin-bottom: 10px;
+  font-size: clamp(2rem, 2.5vw, 2.7rem);
+  line-height: 1.06;
 }
 
 .intro {
@@ -191,6 +248,48 @@ button:focus-visible,
   line-height: 1.5;
 }
 
+.floor-details {
+  display: grid;
+  gap: 10px;
+}
+
+.floor-details section {
+  display: grid;
+  gap: 5px;
+}
+
+.floor-details h3,
+.summary-building h3 {
+  margin: 0;
+  color: #18281d;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.summary-building h3 span {
+  color: #536359;
+  font-weight: 700;
+}
+
+.floor-details ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: #536359;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.summary-building {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #dbe5d7;
+  break-inside: avoid;    
+  margin-bottom: 24px;
+}
+
 .details-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -199,6 +298,8 @@ button:focus-visible,
 
 .map-shell {
   width: min(100%, 760px);
+  height: 100%;
+  max-height: 100%;
   margin-inline: auto;
   border: 1px solid #d1ddd2;
   border-radius: 8px;
@@ -210,7 +311,7 @@ button:focus-visible,
 .map-shell svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
 .campus-bg {
@@ -300,7 +401,7 @@ button:focus-visible,
 }
 
 .court {
-  fill: #7cc14f;
+  fill: #63665f;
 }
 
 .canteen {
@@ -391,6 +492,20 @@ button:focus-visible,
   pointer-events: none;
 }
 
+.marker .marker-label {
+  fill: #435247;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.marker .white-map-label {
+  fill: #ffffff;
+}
+
+.marker .compact-map-label {
+  font-size: 16px;
+}
+
 .marker:hover,
 .marker.is-selected {
   transform: translateY(-4px);
@@ -410,18 +525,51 @@ button:focus-visible,
 }
 
 @media (max-width: 980px) {
-  .app {
-    grid-template-columns: 1fr;
+  body {
+    overflow: auto;
   }
 
-  .control-panel {
-    position: static;
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .control-panel,
+  .building-summary {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .building-summary {
+    column-count: 1;
+  }
+
+  .map-shell {
+    height: auto;
+    margin-left: 0;
+  }
+
+  .map-shell svg {
+    height: auto;
   }
 }
 
 @media (max-width: 620px) {
   .app {
     padding: 12px;
+  }
+
+  .campus-header {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 30px;
+  }
+
+  .campus-header img {
+    width: 54px;
+    height: 54px;
   }
 
   .control-panel {
